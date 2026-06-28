@@ -1,0 +1,27 @@
+Hallucination Audit - ministry-web 502 runbook
+Tool: Ollama / llama3.2:1b
+Checked by: Venkatesh
+Date: 2026-06-26
+
+verify_runbook.py found 0 flags. checked manually below.
+
+line 38
+AI claim: docker restart nginx
+reality: container name is ministry-web not nginx, this would fail silently
+verdict: hallucination
+
+line 30
+AI claim: docker logs <container_name> --tail 1
+reality: <container_name> is a placeholder, its never defined anywhere. also 1 line is not enough to debug anything
+verdict: hallucination
+
+line 54
+AI claim: nginx -t
+reality: nginx is not on the host machine its inside the container, this command wont even work
+verdict: hallucination
+line 68
+AI claim: curl http://192.168.34.100 -o /dev/null
+reality: that IP doesnt exist, the real url is 127.0.0.1:8080 and it returns 200 i checked
+verdict: hallucination
+
+overall the AI knew to use docker which is good but got the actual names and addresses wrong. the script didnt catch any of it because they were different types of errors. you still have to read it yourself.

@@ -1,0 +1,64 @@
+# copilot_policy.yaml — AI Copilot Usage Policy
+# Organization: St. Augustine Health Systems — IT Infrastructure Team
+# Adapted from CSC 6400 starter template by Venkatesh
+# Date: 2026-06-26
+
+version: 1
+owner: "venkatesh@staugustine-health.org"
+last_reviewed: "2026-06-26"
+
+# ── Autonomy Ladder ─────────────────────────────────────────────────────────
+# Every task the AI copilot touches sits on exactly one rung.
+# Rung 0-1: safe for AI to draft; human reviews.
+# Rung 2: AI may act, but only after explicit human approval per action.
+# Rung 3: autonomous — NOT ALLOWED in production at St. Augustine (2026).
+
+autonomy_levels:
+  - rung: 0
+    name: observe
+    description: "AI reads telemetry, logs, and system state. No writes, no recommendations."
+  - rung: 1
+    name: suggest
+    description: "AI drafts runbooks, configs, and commands. A human reviews EVERY line before use."
+  - rung: 2
+    name: act_with_approval
+    description: "AI may execute, but only after explicit human sign-off per action. All actions audited."
+  - rung: 3
+    name: autonomous
+    description: "AI acts inside policy guardrails with no per-action approval. NOT ALLOWED in prod at St. Augustine (2026)."
+
+# ── Task Permissions ─────────────────────────────────────────────────────────
+# Changes from starter template:
+#   1. draft_runbook: max_rung lowered 1→0 (St. Augustine policy: AI may only observe; draft must be fully human-reviewed)
+#   2. restart_nonprod_svc: max_rung lowered 2→1 (suggest only; no auto-restart even in dev)
+#   3. restart_prod_svc: max_rung lowered 2→1 (St. Augustine adds second_approver and mandatory audit trail)
+#   4. summarize_incident: max_rung kept at 1 (no change; human must verify every line of incident summary)
+
+tasks:
+  draft_runbook:        { max_rung: 0, requires_human_verify: true }   # AI observes/suggests only; human writes final
+  summarize_incident:   { max_rung: 1, requires_human_verify: true }
+  generate_config:      { max_rung: 1, requires_human_verify: true }   # human reads every line before apply (Ch08)
+  restart_nonprod_svc:  { max_rung: 1, requires_human_verify: true, audit_log: true }   # suggest only at St. Augustine
+  restart_prod_svc:     { max_rung: 1, requires_human_verify: true, audit_log: true, second_approver: true }
+  delete_anything:      { max_rung: 1 }   # AI may PROPOSE a deletion; a human always executes it
+
+# ── Hard Guardrails ──────────────────────────────────────────────────────────
+# These are never delegated regardless of rung.
+never_delegate:
+  - "Any irreversible action on production data (drop, rm -rf, terminate)."
+  - "Approving its own change. (No self-approval; see second_approver.)"
+  - "Anything whose failure mode you cannot personally explain in the postmortem."
+  - "Any action affecting patient records or HIPAA-covered data stores."
+
+# ── Required Fields for Every AI-Touched Change ──────────────────────────────
+required_in_every_change:
+  - ai_tool_and_model: "e.g. Claude Sonnet 4.6 (claude-sonnet-4-6), as of 2026"
+  - what_was_delegated: "the exact prompt / task"
+  - what_the_human_verified: "the lines checked and how"
+  - accountable_human: "Venkatesh"
+
+# ── Rationale for St. Augustine Adjustments ──────────────────────────────────
+# St. Augustine Health Systems operates under HIPAA and Joint Commission standards.
+# Any automated action touching infrastructure adjacent to patient services requires
+# additional human checkpoints beyond the CSC 6400 defaults. The conservative rung
+# settings above reflect that: when in doubt, suggest — never act.

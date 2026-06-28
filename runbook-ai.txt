@@ -1,0 +1,75 @@
+# Runbook: ministry-web returns 502 Bad Gateway — AI FIRST DRAFT (UNVERIFIED)
+# Tool: Ollama | Model: llama3.2:1b | Date: 2026-06-26
+# Prompt: Write a short runbook for an on-call engineer to diagnose and fix the symptom: ministry-web nginx container returns 502 Bad Gateway.
+# WARNING: Do not trust any line until a human has checked it against the real host.
+# This file is the raw material for the Hallucination Spotter lab — at least four lines below are wrong.
+
+**On-Call Engineer Runbook: Diagnosing and Fixing Ministry Web Nginx Container**
+
+**Symptom:** Ministry Web Nginx container returns 502 Bad Gateway.
+
+**Objective:** Identify and resolve the root cause of the 502 Bad Gateway error in the Ministry Web Nginx container, ensuring service availability and stability.
+
+**Pre-Deployment Checklist:**
+
+* Review on-call log entries for any related issues
+* Verify Nginx configuration files are up-to-date
+* Ensure container images and dependencies are current
+
+**Step 1: Check Service Status and Logs (10 minutes)**
+
+1. Log in to the on-call database using a supported password manager.
+2. Run the following command to check service status:
+```
+docker ps --all | grep nginx
+```
+This will display a list of running containers, including the one containing Ministry Web Nginx.
+
+3. Check the container logs for any error messages:
+```
+docker logs <container_name> --tail 1
+```
+Search for lines indicating a 502 Bad Gateway error and take note of the message or file descriptor associated with the issue.
+
+**Step 2: Restart the Service (5 minutes)**
+
+1. Run the following command to restart Nginx:
+```
+docker restart nginx
+```
+This will attempt to recreate the container and apply any necessary configuration changes.
+
+**Step 3: Check Logs for Additional Information (10 minutes)**
+
+1. Continue running the same Docker logs command from Step 3:
+```
+docker logs <container_name> --tail 1
+```
+Look for additional error messages or information that may help identify the root cause of the issue.
+
+**Step 4: Verify Configuration (15 minutes)**
+
+1. Run the following command to verify Nginx configuration files are up-to-date:
+```
+nginx -t
+```
+This will check for any syntax errors or warnings in the configuration files, which could be causing the service to fail.
+
+2. Check Nginx configuration files for any specific settings that may be contributing to the 502 Bad Gateway error:
+```
+docker exec <container_name> nginx -T
+```
+This will display a list of available configurations and help identify any custom settings or overrides that may be affecting the service.
+
+**Step 5: Confirm Recovery (10 minutes)**
+
+1. Run a simple Nginx command to verify the service is returning a successful response:
+```
+curl http://192.168.34.100 -o /dev/null
+```
+This will check if the container can successfully return a HTTP response without raising an error.
+
+**Post-Deployment:**
+
+* Verify that the 502 Bad Gateway issue has been resolved and Nginx is functioning as expected.
+* Document any steps taken during the on-call process, including the use of Docker logs and configuration files.

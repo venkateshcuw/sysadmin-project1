@@ -1,0 +1,62 @@
+Runbook : Ministry-web restart procedure 
+
+1.CONFIRM 
+
+Check whether the container exists and note its current state: 
+
+docker ps -a --filter name=ministry-web --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" # Output: ministry-web / Exited (0) 46 minutes ago 
+
+Confirm image is nginx:  
+
+docker inspect --format '{{.Config.Image}}' ministry-web  
+
+Output: nginx 
+
+ 
+
+2.CAPTURE 
+Save last 50 log lines before touching anything :  
+
+docker logs --tail 50 ministry-web 2>&1 | tee /tmp/ministry-web-pre-restart.log  
+
+Output: clean nginx startup, graceful SIGQUIT shutdown at 06:08 UTC. No crash. 
+
+ Record port binding pre-restart:  
+
+docker port ministry-web  
+
+Output: no output (container stopped) 
+
+ 
+
+3. CHANGE  
+
+ Restart the container: docker restart ministry-web  
+
+Output: "ministry-web" printed, returned to prompt in 2 seconds. 
+
+4. VERIFY  
+
+Check container state: docker inspect --format '{{.State.Status}}' ministry-web  
+
+Output: running  
+
+# NOTE: "running" is not healthy. Must pass the HTTP check below.  
+
+Real health check :nginx must return HTTP 200:  
+
+curl -fsS --max-time 5 http://127.0.0.1:8080/ -o /dev/null -w "%{http_code}\n"  
+
+Output: 200 
+
+This is the pass condition, not the state above  
+
+Confirm port binding restored: 
+
+docker port ministry-web 
+
+Output: 80/tcp :- 0.0.0.0:8080 
+
+ 
+
+Verified by : Venkatesh 
